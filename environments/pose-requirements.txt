@@ -1,0 +1,7 @@
+# Separate pose environment: avoids the upstream segmentation numpy<2 conflict.
+numpy==1.24.4
+torch==2.4.1
+mediapipe==0.10.11
+pose-format==0.9.0
+pympi-ling
+sign-language-segmentation @ git+https://github.com/sign-language-processing/segmentation@e3a020b969e022b745c2e98c996b83b2400dbe9c

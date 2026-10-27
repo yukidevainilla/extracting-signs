@@ -1,0 +1,26 @@
+{
+  "output_dir": "../runs/french_pilot_001",
+  "visual_checkpoint": "../models/bobsl_clean_backbone.pth",
+  "alignment_checkpoint": "../models/lsf_clipseek_2026-02-02_best.pt",
+  "text_model": "almanach/camembert-base",
+  "text_revision": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+  "pose_python": "python",
+  "ffmpeg": "ffmpeg",
+  "device": "auto",
+  "language": "fr",
+  "subtitle_source": "provided",
+  "pose_config": "model_complexity=2,smooth_landmarks=false,refine_face_landmarks=true",
+  "segmentation_model": "model_E1s-1.pth",
+  "minimum_clip_frames": 1,
+  "max_subtitle_segments": 3,
+  "topk": 5,
+  "videos": [
+    {
+      "id": "sample001",
+      "video": "../data/input/sample001.mp4",
+      "subtitles": "../data/input/sample001.fr.vtt",
+      "timeline_reviewed": false,
+      "subtitle_offset_seconds": 0.0
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Core versions exercised in the existing local GPU environment.
+# This is not a clean-install lock, and CUDA wheel selection depends on the machine.
+numpy==2.4.6
+torch==2.11.0
+h5py==3.16.0

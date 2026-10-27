@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sign-annotation"
+version = "0.2.0"
+description = "MIL-NCE word-to-sign candidate annotation from contextual text and visual embeddings"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "torch>=2.6,<3"]
+
+[project.optional-dependencies]
+preprocessing = ["transformers>=4.40,<5", "sentencepiece", "h5py>=3.10", "tqdm", "spacy>=3.7,<4"]
+video = ["opencv-python>=4.10", "torchvision", "decord"]
+upstream = ["transformers>=4.40,<5", "sentencepiece", "opencv-python>=4.10", "torchvision"]
+
+[project.scripts]
+sign-annotation = "sign_annotation.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

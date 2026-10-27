@@ -1,0 +1,9 @@
+{
+  "architecture": "MILAlign-linear-768",
+  "recovered_run": "run_clipseek_2026-02-02_222524",
+  "checkpoint_name": "best.pt",
+  "sha256": "efc06ffdf3bc3b77dcb921610e8388130422383eebcb648b4153c01e0cdc30cd",
+  "status": "Strictly compatible with portable predictor; exact historical delivery provenance unconfirmed",
+  "distributed_in_code_archive": false,
+  "required_encoders": "Matching contextual CamemBERT and historical BOBSL-pretrained visual representations; dimension alone is insufficient"
+}

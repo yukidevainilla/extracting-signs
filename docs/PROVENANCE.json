@@ -1,0 +1,56 @@
+[
+  {
+    "file": "reference/historical/retrain_wordXsegment_clean_spacy_clipseek_2026-02-02.py",
+    "sha256": "5ee1d22767d3c1576a1f6023ce6563e9c3d0d1ee3b324d64a0f3b2fa3b1b165b",
+    "origin": "04_TRAINING/retrain_wordXsegment_clean_spacy_clipseek_2026-02-02.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/export_clip_level_preds_2026-02-03.py",
+    "sha256": "74200083e27b16d269572c05df42cf97291f13d95fc342c70fd682f6df40b20d",
+    "origin": "04_TRAINING/export_clip_level_preds_2026-02-03.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/01_vtt_to_segments_jsonl.py",
+    "sha256": "ea8f42f50b09e7de74574422948cef10efe9e3aff9f5dfca797c550eb5d0221a",
+    "origin": "03_WORD_EMBEDDINGS/01_vtt_to_segments_jsonl.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/02_segments_to_word_instances.py",
+    "sha256": "b09903ccdcc5f5f17068e97b7a13e72015b2918a11dcacfc12ff67cc1f1ad465",
+    "origin": "03_WORD_EMBEDDINGS/02_segments_to_word_instances.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/03_word_embeddings_camembert.py",
+    "sha256": "2986c7da3e6ec231050b8fcc4a84dc58dcd6ef9406766769b4311a37fdc225df",
+    "origin": "03_WORD_EMBEDDINGS/03_word_embeddings_camembert.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/build_h5_index.py",
+    "sha256": "f067a4dfb29de3b024106f9391a4dc399036cfbddc0ef6d48a75ed64be50fe01",
+    "origin": "04_TRAINING/build_h5_index.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/build_spacy_cache_fr_multi.py",
+    "sha256": "b700f2b9f1a391ef24a1510db06b31da023fee46f24480a2cd3c6473b6ab8005",
+    "origin": "04_TRAINING/build_spacy_cache_fr_multi.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/augment_word_emb_meta_spacy.py",
+    "sha256": "3d79996eb1cf595cd30e50d7d44f98486b52717a5667336813584a3f83463c98",
+    "origin": "04_TRAINING/augment_word_emb_meta_spacy.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  },
+  {
+    "file": "reference/historical/make_training_shards_wordXsegment_spacyclean.py",
+    "sha256": "3a7fcb70a5bb33031d1ad7c6d658c71960161b44b0bee06a341ce4427695db20",
+    "origin": "04_TRAINING/make_training_shards_wordXsegment_spacyclean.py",
+    "status": "Unmodified historical reference; not the portable CLI"
+  }
+]

@@ -8,12 +8,12 @@ The `pipeline` command processes a video and its subtitles. Each word is paired 
 | Poses | pose-format runs MediaPipe Holistic | `.pose` files |
 | Sign segmentation | The pose segmentation model predicts SIGN intervals | ELAN `.eaf` files |
 | Visual embeddings | BOBSL-pretrained Video Swin encodes each candidate clip | 768-dimensional vectors |
-| Text embeddings | CamemBERT encodes words in their subtitle context | 768-dimensional vectors |
+| Text embeddings | The configured text model encodes words in their subtitle context | 768-dimensional vectors |
 | Bags | Group each word with the interval's visual candidates | Tensor shards |
 | Alignment | MIL-NCE projects text and visual vectors and ranks their cosine similarities | `predictions.csv` |
 | Review clips | FFmpeg exports candidates at a selected rank | MP4 clips and `clips.json` |
 
-The visual encoder samples 16 frames per candidate, scales RGB values to `[0,1]`, resizes and center-crops to 224 × 224. CamemBERT word vectors are averaged over their subtokens and normalized. [ADAPTATION.md](ADAPTATION.md) covers frame sampling and encoder changes.
+The visual encoder samples 16 frames per candidate, scales RGB values to `[0,1]`, resizes and center-crops to 224 × 224. Word vectors are averaged over their contextual subtokens and normalized. The example config uses CamemBERT. [ADAPTATION.md](ADAPTATION.md) covers frame sampling and encoder changes.
 
 ## Separate commands
 
@@ -25,7 +25,7 @@ Use `prepare` to import a JSONL manifest of embeddings, or `build-bags` to impor
 
 ## Optional stages
 
-WhisperX can transcribe spoken French before annotation. Its timestamps follow the audio and need to be checked against the signing. [GETTING_STARTED.md](GETTING_STARTED.md) describes this route.
+WhisperX can transcribe speech before annotation using its configured audio language. Its timestamps follow the audio and need to be checked against the signing. [GETTING_STARTED.md](GETTING_STARTED.md) describes this route.
 
 Refinement can use the candidate labels and timestamps after prediction. Julie Lascar supplied the original refinement implementation; its required inputs are described in [REFINEMENT.md](REFINEMENT.md).
 

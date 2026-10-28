@@ -6,9 +6,9 @@ Keep the settings for each recording setup in a JSON config and use a separate o
 |---|---|
 | One visible signer | Use a signer-centered video. The visual profile resizes then center-crops to 224x224. |
 | Interpreter in a corner / multiple people | Prepare a stable signer crop first, preserving the original timeline. The pipeline does not identify the intended signer automatically. |
-| Subtitles already aligned to LSF | Use `subtitle_source: "provided"`; check timing on a few cues. |
+| Subtitles aligned to the signing | Use `subtitle_source: "provided"`; check timing on a few cues. |
 | Spoken-language interpretation delay | Correct timing upstream. A reviewed constant offset is supported; variable lag requires a corrected subtitle file. |
-| French text | Use contextual CamemBERT word embeddings. |
+| Supplied alignment checkpoint | Use the CamemBERT text encoder and BOBSL visual encoder used for training. |
 | Another written language or another visual encoder | Supply the appropriate text/visual representations and retrain or validate a compatible MIL model. Equal dimensionality is not sufficient. |
 | Very long subtitles | Split cues before running. The implementation refuses contexts above the historical 256-token limit instead of silently dropping words. |
 | Very short sign candidates | `minimum_clip_frames: 1` uses uniform sampling of 16 frames, repeating frames where necessary. Setting it to 16 drops candidates shorter than 16 frames, consistent with the manuscript's stated rule. Record the choice. |
@@ -16,9 +16,25 @@ Keep the settings for each recording setup in a JSON config and use a separate o
 | Stopwords, proper names and lemmas | Set `spacy_model` (historically `fr_core_news_md`) and optionally `drop_stopwords` / `drop_names`. Lemmas are exported as metadata; lexical identity is not silently replaced by lemmas. |
 | Large corpus | Check a short run first. Remove `max_subtitle_segments` to process all cues and use `--resume` after an interruption. Estimate runtime and disk use from the short run. |
 
+## Other languages
+
+The subtitle language and the sign language are separate choices. Training on a new pair requires video/text examples from that pair and compatible text and visual encoders.
+
+For the video command:
+
+1. Set `text_model` to a model for the subtitle language. It must provide 768-dimensional hidden states through Transformers `AutoModel` and a fast tokenizer with character-offset mappings.
+2. Set `text_revision` to a revision of that model, or remove the CamemBERT revision from the example config. Model revisions are specific to their repositories.
+3. Use an alignment checkpoint trained with those encoders. Matching vector sizes alone is insufficient. With no compatible checkpoint, prepare the embeddings and train the alignment model first.
+4. Set `language` to the audio language if using WhisperX. This field does not select the text encoder or translate subtitle words.
+5. Choose a spaCy model for the subtitle language if using linguistic filters.
+
+Word extraction currently uses a Latin-script pattern that keeps apostrophes and hyphens within words. It does not cover all writing systems or language-specific word boundaries. For other scripts, adapt tokenization or supply contextual word embeddings through the JSONL interface in [INPUTS.md](INPUTS.md).
+
+Check sign segmentation and candidate quality on the target recordings as well. Changing sign language or recording style can affect both.
+
 ## Optional linguistic metadata
 
-Install spaCy in the main environment and obtain its French model using spaCy's official model tooling. The historical code used `fr_core_news_md`:
+Install spaCy in the main environment and choose a model for the subtitle language. For example, the supplied CamemBERT setup used `fr_core_news_md`:
 
 ```sh
 python -m pip install spacy

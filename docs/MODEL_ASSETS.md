@@ -1,6 +1,6 @@
 # Model weights
 
-Download `sign-annotation-weights.zip` from the [v0.2.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0), under **Assets**. Extract it at the repository root to create `models/`. The filenames match `configs/french_aligned.example.json`. A GitHub account with access to this private repository is required.
+Download `sign-annotation-weights.zip` from the [v0.2.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0), under **Assets**. Extract it at the repository root to create `models/`. The filenames match `configs/aligned.example.json`. A GitHub account with access to this private repository is required.
 
 | Model | Used for | Installation |
 |---|---|---|
@@ -9,7 +9,9 @@ Download `sign-annotation-weights.zip` from the [v0.2.0 release](https://github.
 | `bobsl_clean_backbone.pth` | Video Swin clip embeddings | Weights ZIP |
 | `almanach/camembert-base` | Contextual French word embeddings | Hugging Face download or local model directory |
 | `lsf_clipseek_2026-02-02_best.pt` | MIL text/visual alignment | Weights ZIP |
-| WhisperX and French audio aligner | Optional speech transcription and timing | Separate WhisperX installation and downloads |
+| WhisperX and a language-specific audio aligner | Optional speech transcription and timing | Separate WhisperX installation and downloads |
+
+These are the assets for the supplied CamemBERT/LSF setup. Other subtitle languages need their own text encoder and a compatible alignment checkpoint; see [ADAPTATION.md](ADAPTATION.md).
 
 ## File hashes
 

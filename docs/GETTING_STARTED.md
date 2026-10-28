@@ -4,9 +4,9 @@ Start with one video and three subtitle intervals. After checking the predicted 
 
 ## Inputs
 
-Use a video cropped around the signer and French subtitles in SRT or VTT format. The subtitles should follow the timing of the signing. WhisperX JSON with a `segments` array is also accepted.
+Use a video cropped around the signer and subtitles in SRT or VTT format. The subtitles should follow the timing of the signing. WhisperX JSON with a `segments` array is also accepted.
 
-If the video contains spoken French, [WhisperX](#transcribing-spoken-french) can provide text and audio timestamps. Check those timestamps against the signer before annotation, especially for simultaneous interpretation. For recordings without subtitles or usable speech, supply text annotations first.
+If the video contains speech, [WhisperX](#transcribing-speech) can provide text and audio timestamps. Check those timestamps against the signer before annotation, especially for simultaneous interpretation. For recordings without subtitles or usable speech, supply text annotations first.
 
 ## Installation and weights
 
@@ -23,11 +23,13 @@ sign-annotation/
   src/
 ```
 
-CamemBERT downloads on first use. To work offline, set `text_model` to a local directory containing the model and tokenizer. [MODEL_ASSETS.md](MODEL_ASSETS.md) lists all models and the weight-file hashes.
+The example config uses CamemBERT and the supplied LSF alignment checkpoint. CamemBERT downloads on first use. To work offline, set `text_model` to a local directory containing the model and tokenizer. [MODEL_ASSETS.md](MODEL_ASSETS.md) lists all models and the weight-file hashes.
+
+For another subtitle language, choose a compatible encoder and alignment checkpoint as described in [ADAPTATION.md](ADAPTATION.md).
 
 ## Configuration
 
-Place the video and subtitles in `data/input/`. Copy `configs/french_aligned.example.json` to `configs/my_run.json` and edit these fields:
+Place the video and subtitles in `data/input/`. Copy `configs/aligned.example.json` to `configs/my_run.json` and edit these fields:
 
 | Field | Value |
 |---|---|
@@ -53,7 +55,7 @@ python -m sign_annotation doctor --config configs/my_run.json
 python -m sign_annotation pipeline --config configs/my_run.json
 ```
 
-For each subtitle interval, the program cuts a video clip, extracts poses and segments possible signs. Video Swin encodes the sign clips; CamemBERT encodes each word in its subtitle context. MIL-NCE ranks the visual candidates for each word.
+For each subtitle interval, the program cuts a video clip, extracts poses and segments possible signs. The visual encoder represents the sign clips; the text encoder represents each word in its subtitle context. MIL-NCE ranks the visual candidates for each word.
 
 To continue an interrupted run:
 
@@ -75,17 +77,17 @@ The run folder also contains:
 To export five rank-1 candidates for review, using the example output folder:
 
 ```sh
-python -m sign_annotation export-clips --config configs/my_run.json --predictions runs/french_run_001/predictions.csv --out runs/review_clips --rank 1 --limit 5
+python -m sign_annotation export-clips --config configs/my_run.json --predictions runs/annotation_run_001/predictions.csv --out runs/review_clips --rank 1 --limit 5
 ```
 
 Adjust `--predictions` if you changed `output_dir`. The exported `clips.json` maps each MP4 to its word, source video, score and timestamps. Several words can point to the same clip.
 
-## Transcribing spoken French
+## Transcribing speech
 
-In a separate WhisperX environment:
+In a separate WhisperX environment, set `--language` to the audio language. This example uses `fr`:
 
 ```sh
-python src/sign_annotation/transcribe.py --video data/input/sample001.mp4 --out data/input/sample001.fr.json --language fr --device cuda --ffmpeg ffmpeg
+python src/sign_annotation/transcribe.py --video data/input/sample001.mp4 --out data/input/sample001.transcript.json --language fr --device cuda --ffmpeg ffmpeg
 ```
 
 Review the text and timing against the signing, then set the resulting JSON as the `subtitles` file in the config. An automatic route is also available through `subtitle_source: "whisperx"` and `whisperx_python`; it uses audio timing and does not estimate interpretation delay.

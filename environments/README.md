@@ -1,25 +1,37 @@
 # Environments
 
-Use two environments. Upstream pose segmentation requires NumPy <2; the MIL runtime can use newer PyTorch and NumPy. The runner launches the pose environment through `pose_python` in its JSON config.
+Use separate environments for the main pipeline and pose segmentation. The pose dependencies require NumPy <2. The pipeline calls the pose environment using the `pose_python` path in the config.
 
-## Main runtime
+## Main environment
 
-Use Python 3.10+ and a matching PyTorch/torchvision build. Then install this repository:
+Use Python 3.10 or newer. Install a PyTorch/torchvision build for your hardware, then install the package from the repository root:
 
 ```sh
 python -m pip install -e ".[upstream]"
 ```
 
-The tested main runtime was an existing Python 3.10 environment with torch 2.8.0+cu128, torchvision 0.23.0+cu128, transformers 4.57.1 and OpenCV 5.0.0. It was not a fresh resolver installation. FFmpeg must be installed separately and available on PATH, or supplied by absolute path in the config.
+Install FFmpeg separately and add it to PATH, or set its full path in the config. For `build-bags`, also install the HDF5 preprocessing dependencies:
+
+```sh
+python -m pip install -e ".[preprocessing]"
+```
+
+The video test used Python 3.10, torch 2.8.0+cu128, torchvision 0.23.0+cu128, transformers 4.57.1 and OpenCV 5.0.0.
 
 ## Pose environment
 
-Create a separate Python 3.10 environment and install `pose-requirements.txt`. Put its Python executable path in `pose_python`. On Windows this often ends in `Scripts/python.exe` (venv) or `python.exe` (Conda); on Linux/macOS it often ends in `bin/python`.
+Create a separate Python 3.10 environment. From the repository root:
 
-The tested pose packages were pose-format 0.9.0, MediaPipe 0.10.11, torch 2.4.1 and NumPy 1.24.4. Installed distribution metadata identifies segmentation commit `e3a020b969e022b745c2e98c996b83b2400dbe9c`, pinned in the requirements. The local trial used an existing legacy Python 3.8.20 runtime; the fresh Python 3.10 environment recipe has not had a clean resolver test. The separate recovered source checkout on disk is a different revision (`4ac7b10b9878b6c60bbc14ba8ebe09af386f0cfe`), so it is not presented as the tested installation.
+```sh
+python -m pip install -r environments/pose-requirements.txt
+```
 
-The optional heavy MediaPipe model may be downloaded on the first pose extraction. Environments without write permission to their packages should preinstall that asset before running.
+Set `pose_python` to that environment's Python executable. A venv uses `Scripts/python.exe` on Windows or `bin/python` on Linux/macOS; a Windows Conda environment uses `python.exe` at its root.
+
+Pinned packages include pose-format 0.9.0, MediaPipe 0.10.11, torch 2.4.1 and NumPy 1.24.4. Segmentation is pinned to commit `e3a020b969e022b745c2e98c996b83b2400dbe9c`, matching the tested installation.
+
+The completed pose test used an existing Python 3.8.20 environment. The Python 3.10 installation recipe still needs a fresh-install check. The heavy MediaPipe model may download on first use, requiring write access to the pose environment.
 
 ## Optional speech environment
 
-WhisperX has its own PyTorch/audio dependencies. Use a separate environment following its [official installation instructions](https://github.com/m-bain/whisperX), then run the standalone `src/sign_annotation/transcribe.py` adapter with that environment's Python. This adapter was added for the optional audio route; a complete speech-model execution is not part of the raw signing-video validation.
+Install WhisperX in a third environment using its [installation instructions](https://github.com/m-bain/whisperX). Run `src/sign_annotation/transcribe.py` with that environment's Python. See [GETTING_STARTED.md](../docs/GETTING_STARTED.md) for the transcription command and [VALIDATION.md](../docs/VALIDATION.md) for test coverage.

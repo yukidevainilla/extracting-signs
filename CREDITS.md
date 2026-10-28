@@ -1,8 +1,11 @@
-# Credits and scope of attribution
+# Credits
 
-- **Lorena de la Garza:** historical research pipeline and experiments represented by the recovered MIL-NCE training, data preparation and candidate-export scripts; optimization of the refinement code supplied to her.
-- **Julie Lascar:** provided the refinement method and implementation used in the collaborative work. Lorena subsequently optimized a local variant. That implementation is not redistributed in this repository; see `docs/REFINEMENT.md` for the optional integration boundary.
-- **Collaborative study:** *Extracting Signs from Weakly Aligned Sign Language Corpora: A Study on LSF and LSM*, by Lorena de la Garza, Julie Halbout, Julie Lascar, Niels Martinez-Guevara, Arturo Curiel, Michèle Gouiffès and Annelies Braffort. Publication status/version should be confirmed before assigning a formal citation or DOI.
-- **Prior work used by the study:** MIL-NCE (Miech et al., 2020), pose-based sign segmentation (Moryossef et al., 2023), CamemBERT (Martin et al., 2020), BOBSL representations, and refinement work cited in the manuscript including Lascar et al. (2024) and Momeni et al. (2022). Their model, data and code rights remain separate.
+Julie Lascar supplied the refinement method and original implementation used in the associated research. The refinement code is separate from this repository. [REFINEMENT.md](docs/REFINEMENT.md) describes the inputs needed to connect it to the annotation output.
 
-Source hashes are recorded in `docs/PROVENANCE.json`. The historical references retain their original text. Neither the recovered source nor this package establishes redistribution rights for third-party datasets, models or code. No blanket open-source license has been applied.
+The code accompanies the work described in *Extracting Signs from Weakly Aligned Sign Language Corpora: A Study on LSF and LSM*.
+
+The method uses MIL-NCE (Miech et al., 2020), pose-based sign segmentation (Moryossef et al., 2023), CamemBERT (Martin et al., 2020), and BOBSL visual representations. The study also draws on refinement work by Lascar et al. (2024) and Momeni et al. (2022). Links to the implementations are in [SOURCES.md](docs/SOURCES.md).
+
+Original preprocessing, training and export scripts are kept in `reference/historical/`. Their file hashes are recorded in `docs/PROVENANCE.json`.
+
+No repository-wide redistribution license has been selected. Third-party code, models and datasets retain their own terms.

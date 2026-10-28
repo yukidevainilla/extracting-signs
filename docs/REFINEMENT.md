@@ -1,20 +1,18 @@
-# Optional refinement: connection boundary
+# Optional refinement
 
-**Julie Lascar provided the refinement method and original implementation used in the collaborative work. Lorena subsequently optimized a local variant. That implementation is not redistributed in this repository.** The MIL-NCE pipeline is usable independently and exports candidates for review or a downstream refinement stage.
+Julie Lascar supplied the refinement method and original implementation used in the research. That code is separate from this repository. The annotation output can be passed to a refinement implementation once the features and time coordinates match.
 
-## What MIL provides
+## Annotation output
 
-`predictions.csv` includes the source video ID, subtitle word occurrence, candidate clip key, rank, cosine score and absolute full-video start/end in seconds. A subtitle word is a weak lexical cue, not a verified sign gloss. Several words can select the same visual interval.
+`predictions.csv` includes the source video ID, word occurrence, candidate key, rank, cosine score and full-video start/end times in seconds. Subtitle words provide possible labels. Several words can select the same visual interval.
 
-## What a refinement stage needs
+## Required inputs
 
-A downstream adapter should provide:
+A refinement adapter needs:
 
-- A consistent label-to-candidate bank, preserving source video and occurrence IDs.
-- The dense temporal feature sequence for each candidate, rather than only the pooled 768-dimensional clip vector used by this MIL model.
-- Explicit negative-example selection, with equivalent lexical forms handled consistently.
-- A documented mapping from feature index to source video time: sampling stride, window center, FPS and the candidate's absolute offset.
+- A label-to-candidate index containing source video and word occurrence IDs.
+- Dense temporal features for each candidate. The pooled 768-dimensional MIL clip vector alone is insufficient.
+- A rule for selecting negative examples and handling related word forms.
+- A mapping from feature indices to video time, including stride, window center, frame rate and the candidate's offset in the source video.
 
-Compare the adapter with Julie's reference implementation on a small shared fixture before interpreting new refinement results. The local optimized variant should be checked for CPU/GPU equivalence and timing conventions before it is connected. MIL similarity scores and downstream refinement scores are different quantities and should be stored separately.
-
-For the first pilot, use the annotation CSV and review clips. If refinement is wanted, the collaborators can connect their agreed implementation at this boundary while preserving Julie's attribution.
+Compare the adapter with the reference refinement implementation on the same examples. Check CPU/GPU results and time coordinates before processing a larger set. Keep refinement scores in separate fields from the MIL cosine scores.

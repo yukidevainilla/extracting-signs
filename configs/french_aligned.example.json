@@ -1,5 +1,5 @@
 {
-  "output_dir": "../runs/french_pilot_001",
+  "output_dir": "../runs/french_run_001",
   "visual_checkpoint": "../models/bobsl_clean_backbone.pth",
   "alignment_checkpoint": "../models/lsf_clipseek_2026-02-02_best.pt",
   "text_model": "almanach/camembert-base",

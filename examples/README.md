@@ -1,8 +1,8 @@
-# Small examples
+# Examples
 
-## Installation and MIL smoke test
+## Synthetic embeddings
 
-The built-in `demo` command creates **synthetic embeddings**, not sign-language data. It is small, has no model downloads and is suitable for checking the MIL preparation/training/prediction commands:
+The `demo` command creates 12 word occurrences with synthetic embeddings. Run the following commands from the repository root to check preparation, training and prediction without downloading models:
 
 ```sh
 python -m sign_annotation demo --out demo
@@ -11,10 +11,8 @@ python -m sign_annotation train --shards data/demo_bags --out runs/demo --steps 
 python -m sign_annotation predict --shards data/demo_bags --checkpoint runs/demo/final.pt --out runs/demo/predictions.csv --topk 3 --device cpu
 ```
 
-Expected output: 12 word occurrences and 36 prediction rows at top-3. This is a software check, not a sign-recognition or linguistic evaluation. Use new output directories if you have already run these commands.
+The prediction CSV should contain 36 rows. Use new output directories when repeating the example. The embeddings are artificial, so the scores have no linguistic meaning.
 
-## Real-video pilot
+## Video and subtitles
 
-Use one short signer-centered video you are authorized to process and its matching subtitles, following [Michele's guide](../docs/START_HERE_MICHELE.md). The example config limits processing to three subtitle cues.
-
-Corpus videos and their pretrained weights are separate from this repository. A future example-video bundle should include its provenance, permissions, exact subtitle alignment and model profile. No corpus clips have been repackaged as demonstration data here.
+Follow [GETTING_STARTED.md](../docs/GETTING_STARTED.md) with a short video and matching subtitles. The example config limits processing to three cues. Corpus videos are excluded from the repository.

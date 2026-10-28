@@ -1,3 +1,3 @@
-"""MIL-NCE candidate annotation, recovered from Lorena's LSF experiments."""
+"""Word-to-sign candidate annotation with MIL-NCE."""
 
 __version__ = "0.2.0"

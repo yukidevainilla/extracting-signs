@@ -71,7 +71,7 @@ def eaf_signs(path):
 
 
 def translate_bobsl(state):
-    """Mapping recovered from Lorena's visual extractor, with collision detection."""
+    """Map BOBSL backbone keys to torchvision, rejecting duplicate target keys."""
     result = {}
     for key, value in state.items():
         new = key.removeprefix('backbone.')

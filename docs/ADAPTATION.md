@@ -1,20 +1,20 @@
 # What changes with the data
 
-The same pipeline structure can be reused, but its assumptions must match the recording setup. Keep these choices in versioned JSON configs and use a separate run directory for each experiment.
+Keep the settings for each recording setup in a JSON config and use a separate output folder for each experiment.
 
 | Choice | What to do |
 |---|---|
 | One visible signer | Use a signer-centered video. The visual profile resizes then center-crops to 224x224. |
 | Interpreter in a corner / multiple people | Prepare a stable signer crop first, preserving the original timeline. The pipeline does not identify the intended signer automatically. |
-| Subtitles already aligned to LSF | Use `subtitle_source: "provided"`; check timing on a small pilot. |
+| Subtitles already aligned to LSF | Use `subtitle_source: "provided"`; check timing on a few cues. |
 | Spoken-language interpretation delay | Correct timing upstream. A reviewed constant offset is supported; variable lag requires a corrected subtitle file. |
-| French text | The recovered setup uses contextual CamemBERT word embeddings. |
+| French text | Use contextual CamemBERT word embeddings. |
 | Another written language or another visual encoder | Supply the appropriate text/visual representations and retrain or validate a compatible MIL model. Equal dimensionality is not sufficient. |
 | Very long subtitles | Split cues before running. The implementation refuses contexts above the historical 256-token limit instead of silently dropping words. |
-| Very short sign candidates | `minimum_clip_frames: 1` retains the recovered extractor's uniform-16 resampling, repeating frames where necessary. Setting it to 16 drops candidates shorter than 16 frames, consistent with the manuscript's stated rule. Record the choice. |
-| Variable frame rate / unusual frame rate | The tested clip was constant 25 fps. Normalize a pilot to constant frame rate before annotation and recheck subtitle timing. Frame-count-to-time conversion depends on a consistent video timeline. |
+| Very short sign candidates | `minimum_clip_frames: 1` uses uniform sampling of 16 frames, repeating frames where necessary. Setting it to 16 drops candidates shorter than 16 frames, consistent with the manuscript's stated rule. Record the choice. |
+| Variable frame rate / unusual frame rate | The tested clip was constant 25 fps. Convert a short sample to constant frame rate and recheck subtitle timing before annotating the full video. |
 | Stopwords, proper names and lemmas | Set `spacy_model` (historically `fr_core_news_md`) and optionally `drop_stopwords` / `drop_names`. Lemmas are exported as metadata; lexical identity is not silently replaced by lemmas. |
-| Large corpus | Pilot first. Remove `max_subtitle_segments`, retain logs and use `--resume` for completed subtitle units. Runtime/disk capacity must be assessed before scaling. |
+| Large corpus | Check a short run first. Remove `max_subtitle_segments` to process all cues and use `--resume` after an interruption. Estimate runtime and disk use from the short run. |
 
 ## Optional linguistic metadata
 
@@ -33,10 +33,8 @@ Then add to the JSON config:
 "drop_names": true
 ```
 
-The runner records counts of filtered words. A multi-token surface word, such as a French elision, can overlap several spaCy tokens. Stopword filtering requires all overlapping tokens to be stopwords; named-entity filtering applies if any overlaps a recognized entity. A single representative lemma is stored for convenience, not treated as a sign-language gloss or evidence that two sign categories are identical. This optional spaCy route has not been exercised in the raw-video trial.
+The runner records counts of filtered words. A multi-token surface word, such as a French elision, can overlap several spaCy tokens. Stopword filtering requires all overlapping tokens to be stopwords; named-entity filtering applies if any overlaps a recognized entity. One representative lemma is stored per word occurrence. It does not merge word identities or sign categories. Test coverage is recorded in [VALIDATION.md](VALIDATION.md).
 
-## Compatibility with the historical method
+## Encoder compatibility
 
-The linear alignment architecture and MIL loss were compared numerically against the recovered training code. Historical-bag prediction was also compared directly against the old exporter.
-
-The new raw-video integration uses the recovered Swin-Small weight mapping and uniform16 RGB/255, Resize224 and CenterCrop224 profile. It uses OpenCV frame decoding and float32 inference. The recovered visual script was configured for LSM and used Decord and CUDA autocast; the exact LSF extraction configuration has not yet been recovered. The new video route is therefore an executable integration, not proof of exact historical LSF feature reproduction. Store its profile with the results and evaluate a representative human-labeled pilot before reporting accuracy or training on a large corpus.
+The alignment checkpoint depends on the text and visual encoders used for training. Changing either encoder can require retraining even when the vector dimensions match. The video pipeline uses OpenCV decoding and float32 inference; differences from the original extractor are recorded in [VALIDATION.md](VALIDATION.md).

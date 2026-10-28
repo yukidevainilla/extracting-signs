@@ -17,7 +17,7 @@ For the historical French route, **CamemBERT encodes the French text**. WhisperX
 
 Follow [environments/README.md](../environments/README.md). The main runtime runs the embeddings and MIL model; the separate pose runtime runs MediaPipe/pose-format and sign segmentation. Install FFmpeg and check that it is callable, or supply its full path in the config.
 
-Obtain the visual BOBSL backbone and the compatible MIL alignment checkpoint from Lorena. Place them in a local `models/` folder. They are intentionally separate from the code archive. CamemBERT is downloaded from its official public model repository on first use, or can be supplied as a local directory. See [MODEL_ASSETS.md](MODEL_ASSETS.md) for the exact expected assets.
+While signed in with an account that has access to this private repository, open the [v0.2.0 pilot release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0). Download `sign-annotation-weights.zip` from **Assets** and extract it at the repository root. This creates `models/` containing the visual BOBSL backbone and compatible MIL alignment checkpoint, matching the example config. The weights are separate from the code archive. CamemBERT is downloaded from its official public model repository on first use, or can be supplied as a local directory. See [MODEL_ASSETS.md](MODEL_ASSETS.md) for the expected assets and hashes.
 
 ## 3. Prepare one pilot config
 

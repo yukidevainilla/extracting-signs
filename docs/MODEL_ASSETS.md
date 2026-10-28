@@ -2,6 +2,12 @@
 
 There are separate models for separate jobs. A MIL checkpoint alone cannot create video/text embeddings.
 
+## Download the private pilot weights
+
+Sign in to GitHub with an account that has access to this repository, open the [v0.2.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0), and download `sign-annotation-weights.zip` under **Assets**. Extract it at the repository root. The resulting `models/` folder has both filenames used by `configs/french_aligned.example.json`, an asset manifest, and installation notes. The code ZIP does not include these weights.
+
+Use the recovered assets for the private pilot. The visual backbone's original download provenance and public redistribution terms remain unconfirmed. Repository access is required to download the release assets.
+
 | Asset | Role | How it is supplied |
 |---|---|---|
 | MediaPipe Holistic pose models | Convert RGB frames into body/hand/face landmarks | Installed with the pose runtime; the heavy pose model may download on first use |

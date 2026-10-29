@@ -1,5 +1,3 @@
-# Core versions exercised in the existing local GPU environment.
-# This is not a clean-install lock, and CUDA wheel selection depends on the machine.
-numpy==2.4.6
-torch==2.11.0
-h5py==3.16.0
+# Direct versions used in the current main runtime.
+# The full Windows/Python 3.10 lock is in environments/main-lock-win-py310.txt.
+-r environments/main-requirements.txt

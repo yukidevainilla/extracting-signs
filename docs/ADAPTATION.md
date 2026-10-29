@@ -28,7 +28,7 @@ For the video command:
 4. Set `language` to the audio language if using WhisperX. This field does not select the text encoder or translate subtitle words.
 5. Choose a spaCy model for the subtitle language if using linguistic filters.
 
-Word extraction currently uses a Latin-script pattern that keeps apostrophes and hyphens within words. It does not cover all writing systems or language-specific word boundaries. For other scripts, adapt tokenization or supply contextual word embeddings through the JSONL interface in [INPUTS.md](INPUTS.md).
+Subtitle text is normalized to NFC. Word extraction groups Unicode letters and digits and keeps apostrophes and hyphens within words. Languages without spaces between words, or with other word-boundary rules, need their own segmentation. Adapt tokenization or supply contextual word embeddings through the JSONL interface in [INPUTS.md](INPUTS.md).
 
 Check sign segmentation and candidate quality on the target recordings as well. Changing sign language or recording style can affect both.
 

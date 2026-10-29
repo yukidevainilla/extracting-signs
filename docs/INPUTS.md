@@ -41,9 +41,9 @@ Only load tensor shards/checkpoints from trusted collaborators. The package uses
 python -m sign_annotation build-bags --word-emb-dir /path/to/word_parts --sign-h5 /path/to/visual.h5 --h5-index /path/to/h5_index.jsonl --time-reference relative --out data/new_bags --max-items 100
 ```
 
-Install the optional preprocessing dependencies for this adapter. Each `word_emb_part_*.pt` is a dictionary with `emb` `[N,768]` and `meta` of length N. Metadata must include `video_id`, `segment_key` (`video|seg_id|start_ms|end_ms|...`), `word_idx`, and `word_norm` or `word_raw`.
+Install the HDF5 extra with `python -m pip install -e ".[hdf5]"` for this adapter. Each `word_emb_part_*.pt` is a dictionary with `emb` `[N,768]` and `meta` of length N. Metadata must include `video_id`, `segment_key` (`video|seg_id|start_ms|end_ms|...`), `word_idx`, and `word_norm` or `word_raw`.
 
-The index is JSONL with `k` (HDF5 dataset key), `vid`, `seg_id`, `s`, `e`; each HDF5 dataset is one `[768]` vector. You must specify whether index times are relative to the subtitle segment or absolute full-video seconds. The original French data uses relative index times. Check this convention when importing another feature source. Video IDs are lowercased and their extensions removed when joining the files.
+The index is JSONL with `k` (HDF5 dataset key), `vid`, `seg_id`, `s`, `e`; each HDF5 dataset is one `[768]` vector. You must specify whether index times are relative to the subtitle segment or absolute full-video seconds. The original French data uses relative index times. Check this convention when importing another feature source. Video IDs are lowercased and known media extensions such as `.mp4` are removed when joining the files. Dots within an ID are preserved: `session.01.mp4` becomes `session.01`. Use consistent IDs across the text parts and HDF5 index.
 
 `--margin-sec` controls which candidates **overlap** the subtitle interval, not their maximum duration. The output `manifest.json` reports unmatched/filtered occurrences and the largest candidate overhang. For prediction, explicitly allow at least that overhang using `--allow-segment-margin`. A failed preparation leaves an `.incomplete` marker and is rejected by training/prediction.
 

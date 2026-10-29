@@ -1,6 +1,6 @@
 # Model weights
 
-Download `sign-annotation-weights.zip` from the [v0.2.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0), under **Assets**. Extract it at the repository root to create `models/`. The filenames match `configs/aligned.example.json`. A GitHub account with access to this private repository is required.
+Download `sign-annotation-weights.zip` from the [v0.2.1 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.1), under **Assets**. Extract it at the repository root to create `models/`. The filenames match `configs/aligned.example.json`. A GitHub account with access to this private repository is required.
 
 | Model | Used for | Installation |
 |---|---|---|

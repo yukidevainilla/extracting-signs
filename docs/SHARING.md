@@ -6,6 +6,6 @@ Share these links:
 
 - [Getting started](GETTING_STARTED.md)
 - [Model weights](MODEL_ASSETS.md)
-- [Release downloads](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0)
+- [Release downloads](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.1)
 
 The code ZIP contains the source and documentation. Extract the weights ZIP at the repository root to create `models/`. Test the installation with the synthetic example, then process a short video and inspect the candidates.

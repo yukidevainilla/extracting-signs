@@ -69,7 +69,7 @@ class MILTests(unittest.TestCase):
             root = Path(tmp)
             words = root / 'words'
             words.mkdir()
-            meta = {'video_id': 'sample.fr', 'segment_key': 'sample.fr|2|10000|14000|hash',
+            meta = {'video_id': 'sample.mp4', 'segment_key': 'sample.mp4|2|10000|14000|hash',
                     'word_idx': 0, 'word_norm': 'École', 'is_stopword': False}
             torch.save({'emb': torch.ones(1, 768), 'meta': [meta]}, words / 'word_emb_part_000.pt')
             with h5py.File(root / 'visual.h5', 'w') as handle:

@@ -10,7 +10,7 @@ Start with the [installation and first-run guide](docs/GETTING_STARTED.md). You 
 
 The video pipeline uses two Python environments: one for embeddings and MIL-NCE, and one for pose extraction and segmentation. Installation commands and tested versions are in [environments/README.md](environments/README.md).
 
-Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0) and extract it at the repository root. This creates the `models/` folder. The download requires access to this private repository.
+Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.1) and extract it at the repository root. This creates the `models/` folder. The download requires access to this private repository.
 
 Copy `configs/aligned.example.json` to `configs/my_run.json`. Set the video, subtitle, model and executable paths, then check the subtitle timing against the signer. Run these commands from the repository root:
 
@@ -52,7 +52,7 @@ Split videos into training and evaluation sets before preparing bags. The traine
 
 The method can be trained on other subtitle/sign-language pairs. Choose a text encoder for the subtitle language and train an alignment checkpoint with the same text and visual encoders you will use for prediction. The supplied checkpoint and example config use CamemBERT for the LSF data; changing `language` alone does not adapt those weights.
 
-The video command currently splits words using a Latin-script pattern. Other scripts or word-segmentation rules need a tokenizer change, or embeddings prepared outside the video command. See [ADAPTATION.md](docs/ADAPTATION.md) for encoder and tokenization requirements.
+The video command splits words using Unicode letters and digits, with apostrophes and hyphens retained inside words. Languages with different word-boundary rules need a tokenizer change, or embeddings prepared outside the video command. See [ADAPTATION.md](docs/ADAPTATION.md) for encoder and tokenization requirements.
 
 ## Examples and tests
 
@@ -62,11 +62,12 @@ The video command currently splits words using a Latin-script pattern. Other scr
 python -m unittest discover -s tests -v
 ```
 
-The recorded checks include 14 software tests, prediction comparison on 24 LSF word occurrences, and a short video-to-prediction run. Test conditions and known limitations are in [VALIDATION.md](docs/VALIDATION.md).
+The recorded checks include 28 software tests, prediction comparison on 24 LSF word occurrences, and a short video-to-prediction run. Test conditions and known limitations are in [VALIDATION.md](docs/VALIDATION.md).
 
 ## Documentation
 
 - [Pipeline stages](docs/PIPELINE.md)
+- [Model and timestamps](docs/METHOD.md)
 - [Model weights](docs/MODEL_ASSETS.md)
 - [Adapting to other recordings](docs/ADAPTATION.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)

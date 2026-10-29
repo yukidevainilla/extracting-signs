@@ -12,7 +12,7 @@ If the video contains speech, [WhisperX](#transcribing-speech) can provide text 
 
 Follow [environments/README.md](../environments/README.md) to set up the main and pose environments. Install FFmpeg and make it available on PATH, or set its executable path in the config.
 
-Download `sign-annotation-weights.zip` from the [v0.2.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.0), under **Assets**. Extract it at the repository root:
+Download `sign-annotation-weights.zip` from the [v0.2.1 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.1), under **Assets**. Extract it at the repository root:
 
 ```text
 sign-annotation/
@@ -48,7 +48,7 @@ Keep `max_subtitle_segments: 3` for the first run. Remove the field to process a
 
 ## Run
 
-From the repository root, using the main environment:
+From the repository root, using the main environment. With the Windows setup in the installation guide, replace `python` below with `.\.venv-main\Scripts\python.exe`:
 
 ```sh
 python -m sign_annotation doctor --config configs/my_run.json
@@ -63,7 +63,7 @@ To continue an interrupted run:
 python -m sign_annotation pipeline --config configs/my_run.json --resume
 ```
 
-Completed subtitle intervals are reused. Changes to input files, weights, configuration or pipeline code require a new output folder. Partial final-stage outputs are kept under an `interrupted_...` name before rebuilding.
+Completed subtitle intervals are reused. Changes to input files, weights, configuration, main-runtime versions or pipeline code require a new output folder. Cached embeddings are checked by hash; changed or incomplete prepared bags are rebuilt. Partial final-stage outputs are kept under an `interrupted_...` name before rebuilding.
 
 ## Review the results
 

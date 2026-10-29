@@ -1,37 +1,62 @@
-# Environments
+# Installation
 
-Use separate environments for the main pipeline and pose segmentation. The pose dependencies require NumPy <2. The pipeline calls the pose environment using the `pose_python` path in the config.
+The full pipeline was tested in two new Python 3.10 environments on Windows, with CPU PyTorch. The main environment runs embeddings and MIL-NCE; the pose environment runs MediaPipe and sign segmentation. Their NumPy requirements differ, so keep them separate.
 
-## Main environment
+Install Python 3.10, Git and FFmpeg first. Run the following commands from the repository root. Check `python --version` before creating the environments.
 
-Use Python 3.10 or newer. Install a PyTorch/torchvision build for your hardware, then install the package from the repository root:
+## Windows: tested CPU setup
 
-```sh
-python -m pip install -e ".[upstream]"
+```powershell
+python -m venv .venv-main
+.\.venv-main\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-main\Scripts\python.exe -m pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cpu
+.\.venv-main\Scripts\python.exe -m pip install -r environments/main-lock-win-py310.txt
+.\.venv-main\Scripts\python.exe -m pip install -e .
+.\.venv-main\Scripts\python.exe -m pip check
+
+python -m venv .venv-pose
+.\.venv-pose\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-pose\Scripts\python.exe -m pip install -r environments/pose-lock-win-py310.txt
+.\.venv-pose\Scripts\python.exe -m pip check
 ```
 
-Install FFmpeg separately and add it to PATH, or set its full path in the config. For `build-bags`, also install the HDF5 preprocessing dependencies:
+In a config saved under `configs/`, set:
 
-```sh
-python -m pip install -e ".[preprocessing]"
+```json
+"pose_python": "../.venv-pose/Scripts/python.exe",
+"device": "cpu"
 ```
 
-The video test used Python 3.10, torch 2.8.0+cu128, torchvision 0.23.0+cu128, transformers 4.57.1 and OpenCV 5.0.0.
+Run the tests with:
 
-## Pose environment
-
-Create a separate Python 3.10 environment. From the repository root:
-
-```sh
-python -m pip install -r environments/pose-requirements.txt
+```powershell
+.\.venv-main\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Set `pose_python` to that environment's Python executable. A venv uses `Scripts/python.exe` on Windows or `bin/python` on Linux/macOS; a Windows Conda environment uses `python.exe` at its root.
+Use this same Python executable for the `doctor`, `pipeline` and `export-clips` commands in the guide. For example:
 
-Pinned packages include pose-format 0.9.0, MediaPipe 0.10.11, torch 2.4.1 and NumPy 1.24.4. Segmentation is pinned to commit `e3a020b969e022b745c2e98c996b83b2400dbe9c`, matching the tested installation.
+```powershell
+.\.venv-main\Scripts\python.exe -m sign_annotation doctor --config configs/my_run.json
+```
 
-The completed pose test used an existing Python 3.8.20 environment. The Python 3.10 installation recipe still needs a fresh-install check. The heavy MediaPipe model may download on first use, requiring write access to the pose environment.
+The pose environment may download MediaPipe's heavy pose model on first use. CamemBERT also downloads on first use unless `text_model` points to a local model directory. Keep the pose environment writable for its model download.
 
-## Optional speech environment
+## CUDA
 
-Install WhisperX in a third environment using its [installation instructions](https://github.com/m-bain/whisperX). Run `src/sign_annotation/transcribe.py` with that environment's Python. See [GETTING_STARTED.md](../docs/GETTING_STARTED.md) for the transcription command and [VALIDATION.md](../docs/VALIDATION.md) for test coverage.
+Install a matching torch 2.8.0 / torchvision 0.23.0 CUDA build in the main environment before the requirements file. Use the command for your platform from the [PyTorch installation page](https://pytorch.org/get-started/previous-versions/#v280). The pinned requirement versions accept the corresponding CPU or CUDA build. Set `device` to `auto` or `cuda`.
+
+The earlier GPU check used CUDA 12.8. The fresh-install validation recorded here used CPU. Pose extraction and segmentation have their own environment and do not require the main runtime's CUDA build.
+
+## Linux and macOS
+
+Use Python 3.10 and the same two-environment layout. The Python paths end in `bin/python` instead of `Scripts/python.exe`. Install the appropriate PyTorch build, then use `main-requirements.txt` for the main dependencies and `pose-requirements.txt` for pose dependencies. Install the package with `python -m pip install -e .` in the main environment.
+
+These systems have not been tested in this validation. The full lock files record the Windows installation; the shorter requirements files list the main version constraints for adapting it.
+
+## Optional dependencies
+
+- HDF5 import: included in the tested main environment; for a minimal installation, use `python -m pip install -e ".[hdf5]"`.
+- spaCy filters: install spaCy and a model for the subtitle language as described in [ADAPTATION.md](../docs/ADAPTATION.md).
+- WhisperX: use a third environment following its [installation instructions](https://github.com/m-bain/whisperX). Run `src/sign_annotation/transcribe.py` with that environment's Python.
+
+The optional WhisperX and full spaCy routes are outside the completed video test. Results and versions are in [VALIDATION.md](../docs/VALIDATION.md).

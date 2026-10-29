@@ -10,18 +10,23 @@ import re
 import shutil
 import subprocess
 import sys
+from types import SimpleNamespace
+import unicodedata
 import xml.etree.ElementTree as ET
 
 import numpy as np
 import torch
 from torch.nn import functional as F
+from .artifacts import file_sha256, write_json
 
-TOKEN_RE = re.compile(r"[0-9A-Za-zÀ-ÖØ-öø-ÿ]+(?:[’'][0-9A-Za-zÀ-ÖØ-öø-ÿ]+)*(?:-[0-9A-Za-zÀ-ÖØ-öø-ÿ]+)*")
-TIMING_RE = re.compile(r"(?P<a>(?:\d+:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*(?P<b>(?:\d+:)?\d{2}:\d{2}[.,]\d{3})")
+TOKEN_RE = re.compile(r"[^\W_]+(?:[’'][^\W_]+)*(?:-[^\W_]+)*")
+TIMING_RE = re.compile(r"^\s*(?P<a>(?:\d+:)?\d{2}:\d{2}[.,]\d{3})\s*-->\s*(?P<b>(?:\d+:)?\d{2}:\d{2}[.,]\d{3})(?:\s.*)?$")
 
 
 def timestamp(value):
     parts = value.replace(',', '.').split(':')
+    if len(parts) not in (2, 3) or any(not 0 <= float(x) < 60 for x in parts[-2:]):
+        raise ValueError(f'Invalid subtitle timestamp: {value}')
     return sum(float(x) * 60 ** i for i, x in enumerate(reversed(parts)))
 
 
@@ -33,21 +38,25 @@ def subtitles(path):
         rows = payload['segments'] if isinstance(payload, dict) else payload
         cues = [{'start': float(x['start']), 'end': float(x['end']), 'text': x['text']} for x in rows]
     else:
-        lines = path.read_text(encoding='utf-8-sig').replace('\r\n', '\n').split('\n')
+        text = path.read_text(encoding='utf-8-sig').replace('\r\n', '\n')
         cues = []
-        for i, line in enumerate(lines):
-            match = TIMING_RE.search(line)
-            if not match:
+        for block in re.split(r'\n[ \t]*\n', text.strip()):
+            lines = block.splitlines()
+            if not lines or lines[0].startswith(('WEBVTT', 'NOTE', 'STYLE', 'REGION')):
                 continue
-            text_lines = []
-            for following in lines[i + 1:]:
-                if not following.strip():
-                    break
-                text_lines.append(following)
-            cues.append({'start': timestamp(match['a']), 'end': timestamp(match['b']), 'text': ' '.join(text_lines)})
+            timing_index = 0 if '-->' in lines[0] else 1
+            if timing_index >= len(lines):
+                raise ValueError('Subtitle block has no timing line')
+            match = TIMING_RE.match(lines[timing_index])
+            if not match:
+                raise ValueError(f'Invalid subtitle timing line: {lines[timing_index]}')
+            cues.append({'start': timestamp(match['a']), 'end': timestamp(match['b']),
+                         'text': ' '.join(lines[timing_index + 1:])})
     for i, cue in enumerate(cues):
         cue['seg_id'] = i
-        cue['text'] = ' '.join(html.unescape(re.sub(r'<[^>]*>', '', cue['text'])).split())
+        if not isinstance(cue['text'], str):
+            raise ValueError(f'Subtitle text must be a string at cue {i}')
+        cue['text'] = unicodedata.normalize('NFC', ' '.join(html.unescape(re.sub(r'<[^>]*>', '', cue['text'])).split()))
         if not math.isfinite(cue['start']) or not math.isfinite(cue['end']) or not 0 <= cue['start'] < cue['end']:
             raise ValueError(f'Invalid subtitle interval at cue {i}')
     if not cues or not any(x['text'] for x in cues):
@@ -150,6 +159,7 @@ def visual_vectors(model, path, intervals, device, minimum_frames=1):
 
 
 def text_vectors(tokenizer, model, text, device, nlp=None):
+    text = unicodedata.normalize('NFC', text)
     matches = list(TOKEN_RE.finditer(text))
     encoded = tokenizer(text, return_tensors='pt', return_offsets_mapping=True, truncation=False)
     offsets = encoded.pop('offset_mapping')[0].tolist()
@@ -193,6 +203,8 @@ def read_config(path):
     for key in ['ffmpeg', 'pose_python', 'whisperx_python']:
         if key in config and (Path(config[key]).is_absolute() or '/' in config[key] or '\\' in config[key]):
             config[key] = str((path.parent / config[key]).resolve())
+    if 'segmentation_model' in config and ('/' in config['segmentation_model'] or '\\' in config['segmentation_model']):
+        config['segmentation_model'] = str((path.parent / config['segmentation_model']).resolve())
     if 'text_model' in config and (path.parent / config['text_model']).is_dir():
         config['text_model'] = str((path.parent / config['text_model']).resolve())
     ids = set()
@@ -217,6 +229,17 @@ def read_config(path):
     for key in ['minimum_clip_frames', 'topk', 'max_subtitle_segments']:
         if key in config and (not isinstance(config[key], int) or isinstance(config[key], bool) or config[key] < 1):
             raise ValueError(f'{key} must be a positive integer; omit max_subtitle_segments to process everything')
+    for key in ['drop_stopwords', 'drop_names']:
+        if key in config and not isinstance(config[key], bool):
+            raise ValueError(f'{key} must be a JSON boolean (true or false)')
+    if (config.get('drop_stopwords') or config.get('drop_names')) and not config.get('spacy_model'):
+        raise ValueError('Requested linguistic filters need spacy_model in config')
+    if config.get('device', 'auto') not in {'auto', 'cpu', 'cuda'}:
+        raise ValueError('device must be auto, cpu or cuda')
+    for key in ['external_timeout_seconds', 'transcription_timeout_seconds']:
+        if key in config and (not isinstance(config[key], (int, float)) or isinstance(config[key], bool)
+                              or not math.isfinite(config[key]) or config[key] <= 0):
+            raise ValueError(f'{key} must be finite and positive')
     if config.get('language', 'fr') != 'fr' and not config.get('text_model'):
         raise ValueError('Non-French text needs an explicit compatible text model and alignment checkpoint')
     return config
@@ -226,18 +249,60 @@ def fingerprint(config):
     sources = []
     for row in config['videos']:
         for key in ['video', 'subtitles']:
+            if key == 'subtitles' and config.get('subtitle_source', 'provided') != 'provided':
+                continue
             if row.get(key):
                 path = Path(row[key])
                 stat = path.stat()
                 sources.append([str(path), stat.st_size, stat.st_mtime_ns,
-                                hashlib.sha256(path.read_bytes()).hexdigest() if key == 'subtitles' else None])
+                                file_sha256(path) if key == 'subtitles' else None])
     for key in ['visual_checkpoint', 'alignment_checkpoint']:
         path = Path(config[key])
-        stat = path.stat()
-        sources.append([str(path), stat.st_size, stat.st_mtime_ns])
+        sources.append([str(path), file_sha256(path)])
+    text_path = Path(config.get('text_model', ''))
+    if config.get('text_model') and text_path.is_dir():
+        sources.extend([str(path), file_sha256(path)] for path in sorted(text_path.rglob('*'))
+                       if path.is_file() and path.suffix in {'.json', '.model', '.bin', '.safetensors', '.txt', '.vocab'})
+    segmentation = Path(config.get('segmentation_model', 'model_E1s-1.pth'))
+    if segmentation.is_file():
+        sources.append([str(segmentation), file_sha256(segmentation)])
     code = [[name, hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()]
-            for name in ['upstream.py', 'core.py', 'cli.py', 'transcribe.py']]
-    return hashlib.sha256(json.dumps([config, sources, code], sort_keys=True).encode()).hexdigest()
+            for name in sorted(p.name for p in Path(__file__).parent.glob('*.py'))]
+    versions = {}
+    for name in ['torch', 'torchvision', 'transformers', 'numpy', 'tokenizers', 'spacy']:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return hashlib.sha256(json.dumps([config, sources, code, versions], sort_keys=True).encode()).hexdigest()
+
+
+def segment_assets(records, output):
+    paths = {row[key] for row in records for key in ['text_embedding', 'visual_embeddings']}
+    result = {}
+    for relative in sorted(paths):
+        path = (output / relative).resolve()
+        if not path.is_relative_to(output.resolve()):
+            raise ValueError('Cached embedding path is outside the run directory')
+        result[relative] = file_sha256(path)
+    return result
+
+
+def restore_segment(saved, output):
+    if 'assets_sha256' not in saved or segment_assets(saved['records'], output) != saved['assets_sha256']:
+        raise ValueError('Cached segment assets changed; use a fresh run directory')
+    return saved['records'], saved['summary']
+
+
+def bags_match_manifest(bags, manifest):
+    if (bags / '.incomplete').exists() or not (bags / 'manifest.json').is_file():
+        return False
+    metadata = json.loads((bags / 'manifest.json').read_text(encoding='utf-8'))
+    checksums = metadata.get('shard_sha256', {})
+    if metadata.get('input_sha256') != file_sha256(manifest) or not checksums:
+        return False
+    files = {p.name for p in bags.glob('train_shard_*.pt')}
+    return files == set(checksums) and all(file_sha256(bags / name) == digest for name, digest in checksums.items())
 
 
 def archive_partial(path):
@@ -256,23 +321,33 @@ def doctor(args):
     for name in ['torch', 'numpy', 'torchvision', 'transformers', 'cv2']:
         try:
             result['packages'][name] = str(importlib.import_module(name).__version__)
-        except ImportError:
-            result['packages'][name] = 'MISSING'
+        except Exception as exc:
+            result['packages'][name] = f'ERROR: {exc}'
     for key in ['visual_checkpoint', 'alignment_checkpoint']:
         result['files'][key] = Path(config[key]).is_file()
+    for entry in config['videos']:
+        result['files'][entry['id'] + ':video'] = Path(entry['video']).is_file()
+        if config.get('subtitle_source', 'provided') == 'provided':
+            result['files'][entry['id'] + ':subtitles'] = Path(entry['subtitles']).is_file()
     result['ffmpeg'] = shutil.which(config.get('ffmpeg', 'ffmpeg'))
     pose_python = config.get('pose_python', sys.executable)
-    probe = subprocess.run([pose_python, '-c', 'import pose_format,mediapipe,sign_language_segmentation; print("pose imports OK")'],
-                           capture_output=True, text=True, timeout=60)
-    result['pose_runtime'] = probe.stdout.strip() if probe.returncode == 0 else probe.stderr[-1500:]
+    pose_ok = False
+    try:
+        probe = subprocess.run([pose_python, '-c', 'import pose_format,mediapipe,sign_language_segmentation; print("pose imports OK")'],
+                               capture_output=True, text=True, timeout=60)
+        pose_ok = probe.returncode == 0
+        result['pose_runtime'] = probe.stdout.strip() if pose_ok else probe.stderr[-1500:]
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        result['pose_runtime'] = str(exc)
     print(json.dumps(result, indent=2))
-    if not all(result['files'].values()) or not result['ffmpeg'] or probe.returncode or 'MISSING' in result['packages'].values():
+    if not all(result['files'].values()) or not result['ffmpeg'] or not pose_ok or any(x.startswith('ERROR:') for x in result['packages'].values()):
         raise ValueError('Some prerequisites are missing; see the doctor report')
 
 
 def pipeline(args):
     from transformers import AutoTokenizer, AutoModel
-    from .cli import device_for, write_json, main as core_main
+    from .cli import device_for, prepare, predict
+    from .core import load_model
     config = read_config(args.config)
     signature = fingerprint(config)
     output = Path(config['output_dir'])
@@ -285,7 +360,7 @@ def pipeline(args):
         if (output / 'report.json').exists():
             report = json.loads((output / 'report.json').read_text(encoding='utf-8'))
             predictions = output / 'predictions.csv'
-            if not predictions.is_file() or report.get('predictions_sha256') != hashlib.sha256(predictions.read_bytes()).hexdigest():
+            if not predictions.is_file() or report.get('predictions_sha256') != file_sha256(predictions):
                 raise ValueError('Completed prediction output is missing or changed; use a fresh run directory')
             print(f'Completed run already available: {output}')
             return
@@ -293,6 +368,8 @@ def pipeline(args):
         output.mkdir(parents=True)
         write_json(output / 'run.json', {'fingerprint': signature, 'config': config})
     device = device_for(config.get('device', 'auto'))
+    # Check the small alignment model before running any expensive video stages.
+    load_model(config['alignment_checkpoint'])
     ffmpeg = config.get('ffmpeg', 'ffmpeg')
     pose_python = config.get('pose_python', sys.executable)
     timeout = config.get('external_timeout_seconds', 600)
@@ -337,11 +414,9 @@ def pipeline(args):
             unit.mkdir(exist_ok=True)
             if (unit / 'complete.json').exists() and args.resume:
                 saved = json.loads((unit / 'complete.json').read_text(encoding='utf-8'))
-                for record in saved['records']:
-                    if not (output / record['text_embedding']).is_file() or not (output / record['visual_embeddings']).is_file():
-                        raise ValueError('Cached segment assets missing; use a fresh run directory')
-                all_records.extend(saved['records'])
-                segment_reports.append(saved['summary'])
+                records, summary = restore_segment(saved, output)
+                all_records.extend(records)
+                segment_reports.append(summary)
                 continue
             print(f"[segment] {entry['id']}:{cue['seg_id']} {start:.3f}-{end:.3f}s", flush=True)
             clip, pose, eaf = unit / 'subtitle.mp4', unit / 'subtitle.pose', unit / 'segments.eaf'
@@ -382,7 +457,8 @@ def pipeline(args):
             summary = {'video_id': entry['id'], 'seg_id': cue['seg_id'], 'start': start, 'end': end,
                        'detected_sign_intervals': len(intervals), 'usable_candidates': len(sampled_intervals),
                        'occurrences': len(records), 'filtered_words': dropped_words}
-            write_json(unit / 'complete.json', {'records': records, 'summary': summary})
+            write_json(unit / 'complete.json', {'records': records, 'summary': summary,
+                                               'assets_sha256': segment_assets(records, output)})
             all_records.extend(records)
             segment_reports.append(summary)
     if not all_records:
@@ -393,20 +469,23 @@ def pipeline(args):
     # Cutting at frame boundaries can produce <=1-frame duration rounding overhang.
     overhang = max(max(0.0, c['end'] - row['segment_end']) for row in all_records for c in row['candidates']) + 1e-6
     bags = output / 'bags'
-    if not bags.exists():
-        core_main(['prepare', '--manifest', str(manifest), '--out', str(bags), '--allow-segment-margin', str(overhang)])
-    elif (bags / '.incomplete').exists():
+    if bags.exists() and not bags_match_manifest(bags, manifest):
         archive_partial(bags)
-        core_main(['prepare', '--manifest', str(manifest), '--out', str(bags), '--allow-segment-margin', str(overhang)])
+    if not bags.exists():
+        prepare(SimpleNamespace(manifest=str(manifest), out=str(bags), shard_size=20000,
+                                allow_segment_margin=overhang))
     predictions = output / 'predictions.csv'
     if predictions.exists():
         archive_partial(predictions)
-    core_main(['predict', '--shards', str(bags), '--checkpoint', config['alignment_checkpoint'], '--out', str(predictions),
-               '--device', device, '--topk', str(config.get('topk', 5)), '--allow-segment-margin', str(overhang)])
+    predict(SimpleNamespace(shards=str(bags), checkpoint=config['alignment_checkpoint'], out=str(predictions),
+                            device=device, topk=config.get('topk', 5), max_items=None,
+                            allow_segment_margin=overhang))
     report = {'fingerprint': signature, 'occurrences': len(all_records), 'segments': segment_reports,
               'device': device, 'model_profile': 'historical_uniform16_rgb01_resize224_centercrop224_float32_opencv',
               'text_model': text_name, 'text_revision': config.get('text_revision'), 'linguistic_accuracy_evaluated': False,
-              'predictions_sha256': hashlib.sha256(predictions.read_bytes()).hexdigest(),
+              'predictions_sha256': file_sha256(predictions),
+              'model_sha256': {key: file_sha256(config[key]) for key in ['visual_checkpoint', 'alignment_checkpoint']},
+              'resolved_text_revision': getattr(text_model.config, '_commit_hash', None),
               'packages': {name: importlib.metadata.version(name) for name in ['torch', 'torchvision', 'transformers', 'numpy']},
               'note': 'New upstream integration; historical LSF visual extraction settings have not been proven identical'}
     write_json(output / 'report.json', report)
@@ -421,6 +500,7 @@ def export_clips(args):
     output = Path(args.out)
     output.mkdir(parents=True, exist_ok=False)
     exported = []
+    source_info = {}
     with Path(args.predictions).open(encoding='utf-8', newline='') as handle:
         for row in csv.DictReader(handle):
             if int(row['rank']) != args.rank:
@@ -430,12 +510,21 @@ def export_clips(args):
             start, end = float(row['pred_abs_s']), float(row['pred_abs_e'])
             if not math.isfinite(start) or not math.isfinite(end) or not 0 <= start < end:
                 raise ValueError('Invalid predicted interval')
+            if row['video_id'] not in source_info:
+                source_info[row['video_id']] = video_info(video_map[row['video_id']])
+            info = source_info[row['video_id']]
+            if start >= info['duration'] or end > info['duration'] + 1 / info['fps']:
+                raise ValueError('Predicted interval is outside the source video')
             name = f"clip_{len(exported):05d}.mp4"
             external([config.get('ffmpeg', 'ffmpeg'), '-hide_banner', '-loglevel', 'error', '-nostdin',
                       '-i', video_map[row['video_id']], '-ss', start, '-t', end - start,
                       '-an', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', output / name],
                      output / f'{name}.log', 600)
+            exported_info = video_info(output / name)
+            if abs(exported_info['duration'] - (end - start)) > max(2 / info['fps'], 0.1):
+                raise ValueError(f'Exported clip duration does not match its prediction: {name}')
             row['clip_file'] = name
+            row['clip_duration_seconds'] = exported_info['duration']
             exported.append(row)
             if args.limit and len(exported) >= args.limit:
                 break

@@ -9,6 +9,7 @@ DIM = 768
 
 
 class MILAlign(nn.Module):
+    """Project text and clip embeddings into the same normalized 768-D space."""
     def __init__(self, dim=DIM):
         super().__init__()
         self.text_proj = nn.Linear(dim, dim)
@@ -22,6 +23,11 @@ class MILAlign(nn.Module):
 
 
 def mil_infonce(text, video, mask, temperature=0.07, tau=0.1):
+    """Compare each text [B,D] with every padded clip bag [B,K,D].
+
+    Log-sum-exp pools over valid clips. The diagonal text/bag pairs are
+    positives; other bags in this microbatch are the contrastive negatives.
+    """
     if not math.isfinite(temperature) or not math.isfinite(tau) or temperature <= 0 or tau <= 0:
         raise ValueError("temperature and tau must be finite and positive")
     if text.shape[0] < 2 or not mask.any(dim=1).all():
@@ -34,6 +40,7 @@ def mil_infonce(text, video, mask, temperature=0.07, tau=0.1):
 
 
 def collate(items):
+    """Pad variable-length candidate lists and mark the real clips with a mask."""
     count = max(x["video"].shape[0] for x in items)
     video = torch.zeros(len(items), count, DIM)
     mask = torch.zeros(len(items), count, dtype=torch.bool)
@@ -52,6 +59,8 @@ def validate_item(item):
         raise ValueError("Text embedding must have shape [768]")
     if not isinstance(v, torch.Tensor) or v.ndim != 2 or v.shape[1] != DIM or v.shape[0] < 1:
         raise ValueError("Visual embeddings must have shape [K,768], K >= 1")
+    if any(x.layout != torch.strided or x.is_complex() for x in (t, v)):
+        raise ValueError("Embeddings must be dense real-valued tensors")
     if not torch.isfinite(t).all() or not torch.isfinite(v).all():
         raise ValueError("Embeddings contain NaN or infinity")
     meta = item.get("meta", {})
@@ -91,4 +100,6 @@ def load_model(path, device="cpu"):
     model = MILAlign()
     # Reject incompatible architectures rather than exporting random projections.
     model.load_state_dict(state, strict=True)
+    if not all(torch.isfinite(parameter).all() for parameter in model.parameters()):
+        raise ValueError("Checkpoint contains NaN or infinite weights")
     return model.to(device).eval()

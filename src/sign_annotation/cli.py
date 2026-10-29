@@ -1,7 +1,6 @@
 """Portable entry points. All output locations are explicit and refuse overwrites."""
 import argparse
 import csv
-import hashlib
 import itertools
 import json
 import math
@@ -13,10 +12,7 @@ import unicodedata
 import numpy as np
 import torch
 from .core import DIM, MILAlign, collate, iter_items, load_model, mil_infonce, validate_item
-
-
-def write_json(path, value):
-    Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+from .artifacts import atomic_output, file_sha256, write_json
 
 
 def device_for(name):
@@ -72,7 +68,10 @@ def prepare(args):
                 occurrence_ids.add(row["occurrence_id"])
                 def array(field):
                     p = manifest.parent / row[field]
-                    return torch.from_numpy(np.load(p, allow_pickle=False).copy()).float()
+                    values = np.load(p, allow_pickle=False)
+                    if not np.issubdtype(values.dtype, np.number) or np.iscomplexobj(values):
+                        raise ValueError(f"Line {line_number}: {field} must contain real numbers")
+                    return torch.from_numpy(values.copy()).float()
                 candidates = row["candidates"]
                 meta = {
                     "token": normalize(row["token"]), "raw_word": row.get("raw_word", row["token"]),
@@ -102,11 +101,12 @@ def prepare(args):
         if not count:
             raise ValueError("Input manifest contains no occurrences")
         write_json(output / "manifest.json", {"occurrences": count, "shards": shard_count,
-                   "input_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(), "schema": 1,
+                   "input_sha256": file_sha256(manifest), "schema": 1,
+                   "shard_sha256": {path.name: file_sha256(path) for path in sorted(output.glob('train_shard_*.pt'))},
                    "allowed_segment_margin": args.allow_segment_margin})
         (output / ".incomplete").unlink()
     except Exception:
-        # Keep partial artifacts visible; absence of manifest.json marks an incomplete run.
+        # The .incomplete marker prevents training from using a partial set of shards.
         raise
     print(f"Prepared {count} occurrences in {shard_count} shards: {output}")
 
@@ -161,9 +161,11 @@ def train(args):
             for _ in range(args.grad_accum):
                 text, video, mask = (x.to(device) for x in collate(next(stream)))
                 loss, _ = mil_infonce(model.forward_text(text), model.forward_video(video), mask, 0.07, tau)
+                if not torch.isfinite(loss):
+                    raise ValueError("Non-finite training loss; check embeddings and learning rate")
                 (loss / args.grad_accum).backward()
                 total += loss.item() / args.grad_accum
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
             optimizer.step()
             row = {"step": step, "loss": total, "tau": tau}
             if not math.isfinite(total):
@@ -171,7 +173,8 @@ def train(args):
             log.write(json.dumps(row) + "\n")
             log.flush()
             print(f"step={step} loss={total:.6f} tau={tau:.6f}")
-    torch.save({"model": model.state_dict(), "meta": {"step": args.steps, "cfg": configuration}}, target / "final.pt")
+    with atomic_output(target / "final.pt", binary=True) as handle:
+        torch.save({"model": model.state_dict(), "meta": {"step": args.steps, "cfg": configuration}}, handle)
     print(f"Saved {target / 'final.pt'}")
 
 
@@ -185,7 +188,7 @@ def predict(args):
     fields = ["occurrence_id", "token", "lemma", "video_id", "rank", "score", "clip_idx", "pred_clip_key",
               "pred_rel_s", "pred_rel_e", "pred_abs_s", "pred_abs_e"]
     count = 0
-    with target.open("x", encoding="utf-8", newline="") as handle:
+    with atomic_output(target) as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         for item in itertools.islice(iter_items(args.shards), args.max_items or None):
@@ -193,6 +196,8 @@ def predict(args):
             start = validate_times(meta, item["video"].shape[0], args.allow_segment_margin)
             with torch.inference_mode():
                 scores = model.forward_video(item["video"].to(device)) @ model.forward_text(item["text"].to(device))
+            if not torch.isfinite(scores).all():
+                raise ValueError("Prediction contains non-finite scores")
             # Stable ranking gives deterministic tie handling; scores are similarities, not probabilities.
             order = torch.argsort(scores, descending=True, stable=True)[:args.topk]
             for rank, index in enumerate(order.tolist(), 1):
@@ -204,6 +209,8 @@ def predict(args):
                                  "pred_clip_key": meta["sign_keys"][index],
                                  "pred_rel_s": a, "pred_rel_e": b, "pred_abs_s": start + a, "pred_abs_e": start + b})
             count += 1
+        if not count:
+            raise ValueError("No occurrences found in the input shards")
     print(f"Predicted {count} occurrences: {target}")
 
 

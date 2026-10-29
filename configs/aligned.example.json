@@ -4,7 +4,7 @@
   "alignment_checkpoint": "../models/lsf_clipseek_2026-02-02_best.pt",
   "text_model": "almanach/camembert-base",
   "text_revision": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
-  "pose_python": "python",
+  "pose_python": "../.venv-pose/Scripts/python.exe",
   "ffmpeg": "ffmpeg",
   "device": "auto",
   "language": "fr",

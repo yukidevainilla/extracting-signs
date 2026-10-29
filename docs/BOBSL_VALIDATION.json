@@ -1,0 +1,38 @@
+{
+  "original_file": "video-swin-s.pth",
+  "original_bytes": 704132654,
+  "original_sha256": "66cc040141aa4796ffc08bc00e80ee3869011d4af0965a53d8fe67fcac195ee0",
+  "supplied_file": "bobsl_clean_backbone.pth",
+  "supplied_sha256": "62a1596051fda4a54d2e3c56e8b94109be9db283d89de96c91b7cf9194f024b4",
+  "backbone_tensors": 351,
+  "all_backbone_tensors_bitwise_equal": true,
+  "excluded_original_keys": 2,
+  "excluded_key_examples": [
+    "module.generator.weight",
+    "module.generator.bias"
+  ],
+  "same_clean_file_on_C_and_F": true,
+  "conversion_script_sha256": "8d637680bfec31481353b5f76a96777519740319e491d1cddbde6f794ef1b12b",
+  "official_download": {
+    "url": "https://www.robots.ox.ac.uk/~vgg/research/transpeller/video-swin-s.pth",
+    "final_url": "https://www.robots.ox.ac.uk/~vgg/research/transpeller/video-swin-s.pth",
+    "bytes": 704132654,
+    "sha256": "66cc040141aa4796ffc08bc00e80ee3869011d4af0965a53d8fe67fcac195ee0"
+  },
+  "official_download_matches_local_original": true,
+  "execution": {
+    "date": "2026-10-29",
+    "conversion_from_identified_original_executed": true,
+    "backbone_tensors_compared": 351,
+    "all_tensors_bitwise_equal": true,
+    "fresh_full_video_run_with_rebuilt_weights": true,
+    "device": "cpu",
+    "fixture_seconds": 4.6,
+    "fixture_subtitles": "invented; not an accuracy test",
+    "prediction_rows": 15,
+    "predictions_csv_bitwise_equal_to_previous_run": true,
+    "exported_clips_decoded": 2,
+    "elapsed_seconds": 62.45,
+    "software_tests_passed": 31
+  }
+}

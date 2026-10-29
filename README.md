@@ -10,7 +10,7 @@ Start with the [installation and first-run guide](docs/GETTING_STARTED.md). You 
 
 The video pipeline uses two Python environments: one for embeddings and MIL-NCE, and one for pose extraction and segmentation. Installation commands and tested versions are in [environments/README.md](environments/README.md).
 
-Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.1) and extract it at the repository root. This creates the `models/` folder. The download requires access to this private repository.
+Download `sign-annotation-alignment.zip` from the [release page](https://github.com/yukidevainilla/sign-annotation/releases/tag/v0.2.2) and extract it at the repository root. This supplies the MIL alignment checkpoint in `models/`. Obtain the BOBSL backbone under its applicable terms and generate the compatible file using [the conversion guide](docs/BOBSL_PROVENANCE.md). The download requires access to this private repository.
 
 Copy `configs/aligned.example.json` to `configs/my_run.json`. Set the video, subtitle, model and executable paths, then check the subtitle timing against the signer. Run these commands from the repository root:
 
@@ -62,13 +62,14 @@ The video command splits words using Unicode letters and digits, with apostrophe
 python -m unittest discover -s tests -v
 ```
 
-The recorded checks include 28 software tests, prediction comparison on 24 LSF word occurrences, and a short video-to-prediction run. Test conditions and known limitations are in [VALIDATION.md](docs/VALIDATION.md).
+The recorded checks include 31 software tests, prediction comparison on 24 LSF word occurrences, and a short video-to-prediction run. Test conditions and known limitations are in [VALIDATION.md](docs/VALIDATION.md).
 
 ## Documentation
 
 - [Pipeline stages](docs/PIPELINE.md)
 - [Model and timestamps](docs/METHOD.md)
 - [Model weights](docs/MODEL_ASSETS.md)
+- [BOBSL source, terms and conversion](docs/BOBSL_PROVENANCE.md)
 - [Adapting to other recordings](docs/ADAPTATION.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Optional refinement](docs/REFINEMENT.md)

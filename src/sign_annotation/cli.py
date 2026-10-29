@@ -243,6 +243,11 @@ def positive(value):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    from .backbone import convert_bobsl
+    p = commands.add_parser("convert-bobsl", help="Prepare the cleaned backbone from an authorized local Oxford checkpoint")
+    p.add_argument("--checkpoint", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=convert_bobsl)
     from .upstream import doctor, pipeline, export_clips
     p = commands.add_parser("export-clips", help="Cut ranked predictions from source videos for human review")
     p.add_argument("--config", required=True)

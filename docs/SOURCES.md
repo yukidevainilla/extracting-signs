@@ -4,6 +4,7 @@
 - [Sign Language Segmentation](https://github.com/sign-language-processing/segmentation): Moryossef et al. pose-based sign/sentence segmentation, ELAN output, model weights and citation. The tested installed distribution identifies commit `e3a020b969e022b745c2e98c996b83b2400dbe9c`; the separate recovered source checkout is `4ac7b10b9878b6c60bbc14ba8ebe09af386f0cfe`.
 - [CamemBERT model repository](https://huggingface.co/almanach/camembert-base) and [Transformers model documentation](https://huggingface.co/docs/transformers/model_doc/camembert): French contextual text representations. The local raw-video trial used revision `a75967561c78f2aa81cc41045378d3b4ee25af9e`.
 - [WhisperX](https://github.com/m-bain/whisperX): optional speech transcription and audio alignment. This does not estimate a signer's interpretation delay.
+- [Transpeller](https://github.com/prajwalkr/transpeller): the identified BOBSL Video Swin Small checkpoint. [BOBSL_PROVENANCE.md](BOBSL_PROVENANCE.md) records its verified checksum, unchanged backbone tensors and applicable terms, checked on 29 October 2026.
 - The original visual extractor defines the weight mapping and frame sampling. Training and export script hashes are in `PROVENANCE.json`.
 - The collaborative LSF/LSM manuscript and Julie Lascar's supplied refinement code are credited in [CREDITS.md](../CREDITS.md). The manuscript is not redistributed with this package.
 

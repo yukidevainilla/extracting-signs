@@ -1,5 +1,13 @@
 # Changes
 
+## 0.2.2
+
+- Identified the Oxford BOBSL checkpoint by full-file checksum and compared all 351 retained tensors.
+- Added `convert-bobsl` to reproduce the compatible backbone from an authorized local original.
+- Documented the BBC/BOBSL terms and expanded the visual-model credit.
+- Repeated the video pipeline with the regenerated backbone and matched the previous predictions exactly.
+- Separated the MIL alignment download; this release does not redistribute BOBSL weights.
+
 ## 0.2.1
 
 - Fixed word extraction for ligatures and decomposed accents; normalized subtitle text to NFC.

@@ -1,6 +1,6 @@
 # Validation
 
-Version 0.2.1 was checked on 29 October 2026. The tests cover software execution, input/output handling and compatibility with the original MIL code. Accuracy on new recordings requires a separate annotated evaluation set.
+Versions 0.2.1 and 0.2.2 were checked on 29 October 2026. The tests cover software execution, input/output handling and compatibility with the original MIL code. Accuracy on new recordings requires a separate annotated evaluation set.
 
 ## Installation
 
@@ -10,7 +10,7 @@ The tested dependency sets and installation commands are in [environments/README
 
 ## Automated checks
 
-28 tests passed without skips. They cover the MIL loss, masks, checkpoint loading, preparation and prediction, HDF5 joins, subtitle parsing, configuration, cache validation and failed-output handling. Regression cases include dotted video IDs, combining accents, VTT comments, non-finite weights, modified cached embeddings and predictions outside the source video.
+31 tests passed without skips. They cover the MIL loss, masks, checkpoint loading, preparation and prediction, HDF5 joins, subtitle parsing, configuration, cache validation and failed-output handling. Regression cases include dotted video IDs, combining accents, VTT comments, non-finite weights, modified cached embeddings and predictions outside the source video.
 
 Predictions on 24 consecutive LSF word occurrences matched the original exporter exactly in candidate key, rank, score and timestamp: 72 rows at top-3. The comparison was repeated in the new CPU environment.
 
@@ -21,6 +21,10 @@ The full pipeline ran in the new environments on a 4.6-second, 25 fps test video
 A completed run resumed without regenerating poses. A modified cached embedding was rejected. A damaged bag file was archived and rebuilt from the verified embeddings; the resulting predictions matched the first run exactly.
 
 The detailed results are in [AUDIT_VALIDATION.json](AUDIT_VALIDATION.json). Earlier CPU/GPU checks are retained in [VALIDATION.json](VALIDATION.json) and [RAW_VIDEO_VALIDATION.json](RAW_VIDEO_VALIDATION.json). The invented subtitles make this a software test, not a sign-label accuracy measurement.
+
+## Rebuilt BOBSL backbone
+
+The new converter was executed on the identified 704 MB Oxford checkpoint. All 351 retained tensors matched the recovered cleaned file exactly. The complete video pipeline was then run again with the regenerated backbone, including pose extraction and clip export. Its predictions CSV matched the earlier run byte for byte; both exported review clips decoded successfully. Source hashes and results are in [BOBSL_VALIDATION.json](BOBSL_VALIDATION.json).
 
 ## Remaining limits
 

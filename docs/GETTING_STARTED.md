@@ -12,7 +12,7 @@ If the video contains speech, [WhisperX](#transcribing-speech) can provide text 
 
 Follow [environments/README.md](../environments/README.md) to set up the main and pose environments. Install FFmpeg and make it available on PATH, or set its executable path in the config.
 
-Download `sign-annotation-weights.zip` from the [v1.0.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v1.0.0), under **Assets**. Extract it at the repository root. It contains the BOBSL backbone, which is subject to the terms in [BOBSL_PROVENANCE.md](BOBSL_PROVENANCE.md), and the MIL alignment checkpoint. The layout is then:
+Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/extracting-signs/releases/tag/v0.2.1), under **Assets**. Extract it at the repository root. It contains the BOBSL backbone, which is subject to the terms in [BOBSL_PROVENANCE.md](BOBSL_PROVENANCE.md), and the MIL alignment checkpoint. The layout is then:
 
 ```text
 sign-annotation/

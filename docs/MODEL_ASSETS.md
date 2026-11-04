@@ -1,6 +1,6 @@
 # Model weights
 
-Download `sign-annotation-weights.zip` from the [v1.0.0 release](https://github.com/yukidevainilla/sign-annotation/releases/tag/v1.0.0), under **Assets**. Extract it at the repository root to create `models/` with both checkpoints used in the experiments: the BOBSL Video Swin backbone and the MIL alignment model. The filenames match `configs/aligned.example.json`. A GitHub account with access to this private repository is required. You can also rebuild the backbone from the original Oxford file with [the converter](BOBSL_PROVENANCE.md).
+Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/extracting-signs/releases/tag/v0.2.1), under **Assets**. Extract it at the repository root to create `models/` with both checkpoints used in the experiments: the BOBSL Video Swin backbone and the MIL alignment model. The filenames match `configs/aligned.example.json`. A GitHub account with access to this private repository is required. You can also rebuild the backbone from the original Oxford file with [the converter](BOBSL_PROVENANCE.md).
 
 | Model | Used for | Installation |
 |---|---|---|

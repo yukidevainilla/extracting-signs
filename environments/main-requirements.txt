@@ -1,0 +1,12 @@
+# Main runtime tested on Python 3.10 / Windows.
+# Install the matching PyTorch build for your CPU or GPU before this file.
+torch==2.8.0
+torchvision==0.23.0
+numpy==2.0.2
+transformers==4.57.1
+tokenizers==0.22.1
+huggingface-hub==0.36.0
+safetensors==0.6.2
+sentencepiece==0.2.1
+opencv-python==4.11.0.86
+h5py==3.14.0

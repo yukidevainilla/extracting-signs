@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-29",
+  "version": "0.2.1",
+  "installation": {
+    "main": "fresh Python 3.10 venv, CPU PyTorch wheels",
+    "pose": "fresh Python 3.10 venv",
+    "inherited_system_packages": false,
+    "pretrained_models": "supplied weights and existing local CamemBERT snapshot",
+    "pip_check_main": true,
+    "pip_check_pose": true
+  },
+  "main_packages": {
+    "torch": "2.8.0+cpu",
+    "torchvision": "0.23.0+cpu",
+    "numpy": "2.0.2",
+    "transformers": "4.57.1",
+    "opencv-python": "4.11.0.86",
+    "h5py": "3.14.0"
+  },
+  "pose_packages": {
+    "torch": "2.4.1",
+    "numpy": "1.24.4",
+    "mediapipe": "0.10.11",
+    "pose-format": "0.9.0",
+    "sign-language-segmentation": "0.0.1",
+    "opencv-contrib-python": "4.11.0.86"
+  },
+  "software_tests": {
+    "passed": 28,
+    "skipped": 0
+  },
+  "raw_video": {
+    "seconds": 4.6,
+    "fps": 25,
+    "subtitle_cues": 1,
+    "fixture": "short signing clip repeated five times, with invented subtitle text",
+    "runtime_seconds": 110.97,
+    "word_occurrences": 5,
+    "prediction_rows": 15,
+    "candidates": 10,
+    "review_clips_decoded": 2,
+    "completed_resume_passed": true,
+    "changed_embedding_rejected": true,
+    "damaged_bags_rebuilt": true,
+    "recovered_predictions_exact_match": true
+  },
+  "original_export_comparison": {
+    "occurrences": 24,
+    "prediction_rows": 72,
+    "same_keys_ranks_scores_and_timestamps": true
+  },
+  "linguistic_accuracy_evaluated": false,
+  "package_wheel_built": true
+}

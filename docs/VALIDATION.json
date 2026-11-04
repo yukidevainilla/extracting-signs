@@ -1,0 +1,45 @@
+{
+  "checkpoint_strict_load": true,
+  "sample_occurrences": 24,
+  "max_segment_overhang_seconds": 0.6470000000000002,
+  "checkpoint_sha256": "efc06ffdf3bc3b77dcb921610e8388130422383eebcb648b4153c01e0cdc30cd",
+  "rows_compared": 72,
+  "rank_key_score_and_time_exact_match": true,
+  "real_training_smoke_steps": 2,
+  "note": "24 consecutive occurrences from first historical LSF shard, not a random accuracy evaluation",
+  "gpu_inference": {
+    "rows": 72,
+    "same_ranked_keys_as_cpu": true,
+    "max_absolute_score_difference": 1.7881393432617188e-07,
+    "torch": "2.8.0+cu128",
+    "device": "NVIDIA GeForce RTX 3060"
+  },
+  "validation_date_user_timezone": "2026-10-26",
+  "unit_tests": {
+    "passed": 14,
+    "skipped": 0,
+    "environment": {
+      "python": "3.11.15",
+      "torch": "2.11.0+cu128",
+      "numpy": "2.4.6",
+      "h5py": "3.16.0"
+    },
+    "scope": "Core MIL, adapters and upstream parsing/configuration tests"
+  },
+  "editable_install": {
+    "passed": true,
+    "environment": "Python 3.10 environment with inherited torch 2.8.0+cu128; dependencies preinstalled, no clean-room resolver test"
+  },
+  "scope": "software compatibility and execution only; no new linguistic accuracy estimate",
+  "not_validated": [
+    "full training convergence or held-out model selection",
+    "refinement execution and quality",
+    "exact provenance of the historical delivered clips"
+  ],
+  "training_differences": [
+    "portable trainer uses float32 without AMP",
+    "no clip cap",
+    "final checkpoint only; no historical early stopping or composite checkpoint selector"
+  ],
+  "raw_video_validation": "See RAW_VIDEO_VALIDATION.json: short software fixture, not a linguistic accuracy evaluation"
+}

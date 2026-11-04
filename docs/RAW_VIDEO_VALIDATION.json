@@ -1,0 +1,59 @@
+{
+  "validation_date_user_timezone": "2026-10-26",
+  "entry_point": "pipeline --config",
+  "stages_executed": [
+    "subtitle video extraction",
+    "MediaPipe Holistic pose estimation",
+    "pose SIGN segmentation to EAF",
+    "Swin-Small visual embeddings with recovered BOBSL backbone",
+    "CamemBERT contextual French word embeddings",
+    "bag preparation",
+    "MIL candidate prediction",
+    "review clip export"
+  ],
+  "fixture": {
+    "duration_seconds": 4.6,
+    "fps": 25,
+    "subtitle_segments": 1,
+    "description": "Existing real signer frames from a short local clip repeated five times and paired with invented French text. Software test only; no corpus media redistributed."
+  },
+  "results": {
+    "sign_candidates": 10,
+    "word_occurrences": 5,
+    "prediction_rows_top3": 15,
+    "review_clips_decoded": 2,
+    "all_predicted_intervals_inside_fixture": true,
+    "completed_resume_reused_output": true,
+    "changed_config_resume_rejected": true
+  },
+  "main_runtime": {
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0+cu128",
+    "transformers": "4.57.1",
+    "numpy": "2.0.2",
+    "python": "3.10.19",
+    "cv2": "5.0.0"
+  },
+  "pose_runtime": {
+    "numpy": "1.24.4",
+    "torch": "2.4.1",
+    "pose-format": "0.9.0",
+    "mediapipe": "0.10.11",
+    "segmentation_distribution": "0.0.1",
+    "installed_segmentation_bin_sha256": "ee5f8003e1b0eab92d4b8d43b03cb84149c53dfa70fb09437a10cb96fb77f2f6",
+    "python": "3.8.20",
+    "segmentation_commit": "e3a020b969e022b745c2e98c996b83b2400dbe9c"
+  },
+  "camembert_revision": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+  "visual_profile": "historical_uniform16_rgb01_resize224_centercrop224_float32_opencv",
+  "visual_checkpoint_sha256": "62a1596051fda4a54d2e3c56e8b94109be9db283d89de96c91b7cf9194f024b4",
+  "linguistic_accuracy_evaluated": false,
+  "not_executed": [
+    "full WhisperX speech-model transcription/alignment",
+    "spaCy metadata/filtering on the raw-video route",
+    "refinement stage",
+    "large-corpus processing",
+    "new held-out linguistic evaluation"
+  ],
+  "reproducibility_limit": "Exact historical LSF visual extraction settings and delivered-export checkpoint remain unconfirmed."
+}

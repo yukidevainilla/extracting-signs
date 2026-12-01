@@ -1,6 +1,6 @@
 # Sharing the repository
 
-For a private repository, invite collaborators through GitHub's **Settings → Collaborators → Add people**. They must accept the invitation before opening the repository or downloading release assets.
+The repository is public. Anyone with the link can open it and download the release assets; no invitation or GitHub account is needed.
 
 Share these links:
 

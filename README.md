@@ -10,7 +10,7 @@ Start with the [installation and first-run guide](docs/GETTING_STARTED.md). You 
 
 The video pipeline uses two Python environments: one for embeddings and MIL-NCE, and one for pose extraction and segmentation. Installation commands and tested versions are in [environments/README.md](environments/README.md).
 
-Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/extracting-signs/releases/tag/v0.2.1) and extract it at the repository root. It creates `models/` with the BOBSL Video Swin backbone and the MIL alignment checkpoint used in the experiments. The backbone is the publicly released BOBSL/Transpeller checkpoint and is subject to the BOBSL terms ([details](docs/BOBSL_PROVENANCE.md)). The download requires access to this private repository.
+Download `sign-annotation-weights.zip` from the [release page](https://github.com/yukidevainilla/extracting-signs/releases/tag/v0.2.1) and extract it at the repository root. It creates `models/` with the BOBSL Video Swin backbone and the MIL alignment checkpoint used in the experiments. The backbone is the publicly released BOBSL/Transpeller checkpoint and is subject to the BOBSL terms ([details](docs/BOBSL_PROVENANCE.md)). The repository is public, so the download needs no GitHub account.
 
 Copy `configs/aligned.example.json` to `configs/my_run.json`. Set the video, subtitle, model and executable paths, then check the subtitle timing against the signer. Run these commands from the repository root:
 
